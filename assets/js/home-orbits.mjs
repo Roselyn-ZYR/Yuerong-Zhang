@@ -554,6 +554,7 @@ async function initialize() {
 
   function openField(field, button, keyboard = false, navigating = false) {
     if (focusOpen) return;
+    stage.dataset.orbitEngaged = 'true';
     hidePeek();
     hideRocket();
     focusedIndex = systems.findIndex((system) => system.field.id === field.id);
@@ -647,6 +648,10 @@ async function initialize() {
   }
 
   pause.addEventListener('click', () => { userPaused = !userPaused; updatePause(); });
+  const dismissDiscovery = () => { stage.dataset.orbitEngaged = 'true'; };
+  stage.addEventListener('pointermove', dismissDiscovery, { once: true });
+  stage.addEventListener('pointerdown', dismissDiscovery, { once: true });
+  targets.addEventListener('focusin', dismissDiscovery, { once: true });
   stage.addEventListener('pointermove', moveRocket);
   stage.addEventListener('pointerleave', hideRocket);
   stage.addEventListener('pointercancel', hideRocket);

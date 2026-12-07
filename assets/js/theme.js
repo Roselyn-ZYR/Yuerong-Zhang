@@ -4,7 +4,8 @@
   const root = document.documentElement;
   const valid = (value) => ['light', 'dark'].includes(value) ? value : null;
   let choice = null;
-  try { choice = valid(localStorage.getItem(key)); } catch {}
+  // Keep manual changes within this visit; a new tab starts in dark mode.
+  try { choice = valid(sessionStorage.getItem(key)); } catch {}
   function apply() {
     const theme = choice || 'dark';
     root.dataset.theme = theme;
@@ -25,13 +26,10 @@
     apply();
     document.getElementById('theme-toggle')?.addEventListener('click', () => {
       choice = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem(key, choice); } catch {}
+      try { sessionStorage.setItem(key, choice); } catch {}
       apply();
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
   else bind();
-  window.addEventListener('storage', (event) => {
-    if (event.key === key || event.key === null) { choice = valid(event.newValue); apply(); }
-  });
 })();
