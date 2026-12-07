@@ -6,15 +6,16 @@
   <meta name="theme-color" content="#ffffff">
   <title>Work | Yuerong Zhang</title>
   <meta name="description" content="An archive of media art, robotic fabrication and spatial design by Yuerong Zhang.">
-  <link rel="icon" href="assets/favicon.svg">
-  <script src="assets/js/theme.js?v=theme-2"></script>
+  <link rel="icon" href="assets/favicon.svg?v=whale-2">
+  <script src="assets/js/theme.js?v=theme-3"></script>
   <link rel="stylesheet" href="assets/css/style.css?v=portfolio-16">
   <link rel="stylesheet" href="assets/css/compact.css?v=portfolio-update-9">
-  <link rel="stylesheet" href="assets/css/theme.css?v=theme-2">
-  <link rel="stylesheet" href="assets/css/work.css?v=continuous-work-1">
+  <link rel="stylesheet" href="assets/css/theme.css?v=theme-3">
+  <link rel="stylesheet" href="assets/css/work.css?v=search-work-4">
   <script defer src="assets/js/lucide.min.js"></script>
-  <script defer src="assets/js/projects.js?v=private-realms-17"></script>
-  <script defer src="assets/js/main.js?v=portfolio-18"></script>
+  <script defer src="assets/js/projects.js?v=tutor-23"></script>
+  <script defer src="assets/js/project-search.js?v=1"></script>
+  <script defer src="assets/js/main.js?v=search-25"></script>
 </head>
 <body data-page="work">
   <a class="skip" href="#main">Skip to content</a>
@@ -29,6 +30,13 @@
           <button type="button" data-filter="Robotic Fabrication" aria-pressed="false">Robotics</button>
           <button type="button" data-filter="Spatial Design" aria-pressed="false">Spatial design</button>
           <button type="button" data-filter="Painting &amp; Drawing" aria-pressed="false">Painting &amp; drawing</button>
+          <button type="button" data-filter="Sound" aria-pressed="false">Sound</button>
+          <button type="button" data-filter="Object Design" aria-pressed="false">Small objects</button>
+        </div>
+        <div class="archive-search" role="search" aria-label="Project search">
+          <i data-lucide="search" aria-hidden="true"></i>
+          <input id="archive-query" type="search" aria-label="Search projects" placeholder="Search projects" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+          <button class="icon-button" id="archive-search-clear" type="button" aria-label="Clear search" title="Clear search" hidden><i data-lucide="x" aria-hidden="true"></i></button>
         </div>
         <span class="mono" id="work-count" role="status"></span>
       </div>

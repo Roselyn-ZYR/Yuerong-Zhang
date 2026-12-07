@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 100" fill="none">
+  <title>Yuerong Zhang</title>
+  <desc>A whale-tail Y flows into Yuerong Zhang's name.</desc>
+  <g transform="translate(8 0)" fill="#161616">
+    <path d="M30 27C25 18 15 13 4 12C7 25 16 34 28 35C31 42 29 49 25 54H37C40 45 37 37 34 33C46 30 52 21 54 9C44 11 35 18 30 27Z"/>
+    <text x="56" y="49" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="40" font-weight="500" letter-spacing="0">uerong</text>
+    <text x="61" y="90" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="40" font-weight="500" letter-spacing="0">Zhang</text>
+  </g>
+  <path d="M34 57C30 71 36 83 52 89" stroke="#161616" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

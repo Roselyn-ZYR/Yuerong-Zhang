@@ -2,12 +2,11 @@
   'use strict';
   const key = 'yuerong-portfolio-theme';
   const root = document.documentElement;
-  const system = matchMedia('(prefers-color-scheme: dark)');
   const valid = (value) => ['light', 'dark'].includes(value) ? value : null;
   let choice = null;
   try { choice = valid(localStorage.getItem(key)); } catch {}
   function apply() {
-    const theme = choice || (system.matches ? 'dark' : 'light');
+    const theme = choice || 'dark';
     root.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = theme === 'dark' ? '#171717' : '#ffffff';
@@ -32,7 +31,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
   else bind();
-  system.addEventListener('change', () => { if (!choice) apply(); });
   window.addEventListener('storage', (event) => {
     if (event.key === key || event.key === null) { choice = valid(event.newValue); apply(); }
   });

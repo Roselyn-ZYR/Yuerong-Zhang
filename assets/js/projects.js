@@ -186,6 +186,7 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "id": "faust",
+    "interests": ["sound"],
     "title": "Breathing Soul",
     "subtitle": "Faust / Interactive installation",
     "category": "Media Art",
@@ -568,6 +569,7 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "id": "isolated-us",
+    "interests": ["sound"],
     "title": "Isolated Us",
     "subtitle": "IoT & PCB as Artwork",
     "category": "Media Art",
@@ -978,12 +980,46 @@ window.PORTFOLIO_PROJECTS = [
     "materials": "Grasshopper, UR Robot",
     "role": "Student assistant (Hiwi)",
     "description": "I support robotic design, assembly and material exploration as a student assistant at Bauhaus-Universität Weimar.",
-    "body": "These photographs document workshop assembly and demonstrations in the summer semester of 2025.",
+    "body": "These photographs document workshop assembly, demonstrations and day-to-day teaching assistance in robotic fabrication.",
     "image": "assets/images/hiwi-sose25.jpg",
     "imageWidth": 2048,
     "imageHeight": 1362,
     "alt": "Robotic assembly demonstration with a UR robot, a handheld controller and timber blocks in the workshop.",
     "imageCredit": "Robotic Tectonics / SoSe25",
+    "links": [
+      { "label": "Supplementary post / Instagram", "url": "https://www.instagram.com/reels/DFO9l9QI_VU/" }
+    ],
+    "documentationGroups": [
+      {
+        "id": "teaching-assistant-practice",
+        "layout": "study",
+        "columns": 3,
+        "title": "Teaching assistant practice"
+      }
+    ],
+    "images": [
+      {
+        "src": "assets/images/robotic-tutor-practice-3346.jpg",
+        "width": 2200, "height": 1650,
+        "group": "teaching-assistant-practice",
+        "alt": "A UR robot and teach pendant behind an assembled framework of white perforated components on a workshop table.",
+        "caption": "Assembly setup"
+      },
+      {
+        "src": "assets/images/robotic-tutor-practice-3318.jpg",
+        "width": 2200, "height": 1650,
+        "group": "teaching-assistant-practice",
+        "alt": "Close view of a robotic gripper holding a timber strip with bright green connectors above a workshop table.",
+        "caption": "Gripper and connection detail"
+      },
+      {
+        "src": "assets/images/robotic-tutor-practice-3317.jpg",
+        "width": 2200, "height": 1650,
+        "group": "teaching-assistant-practice",
+        "alt": "A UR robot holding a timber component over an assembly of wooden strips and green connectors in the robotics workshop.",
+        "caption": "Robotic assembly test"
+      }
+    ],
     "featured": false
   },
   {
@@ -1319,6 +1355,7 @@ window.PORTFOLIO_PROJECTS = [
   },
   {
     "id": "repetition",
+    "interests": ["sound"],
     "title": "Shifts and Echoes",
     "homeGallery": false,
     "subtitle": "Spatial audio / Field recordings",
@@ -1337,6 +1374,44 @@ window.PORTFOLIO_PROJECTS = [
       "duration": "02:11",
       "listeningNote": "Please listen with headphones."
     },
+    "featured": false
+  },
+  {
+    "id": "polymer-clay-accessories",
+    "presentation": "accessory-scatter",
+    "accessories": [
+      { "id": "05", "label": "Textured teal discs", "scale": 0.94 },
+      { "id": "02", "label": "Mixed-form studs", "scale": 0.66 },
+      { "id": "06", "label": "Marbled bars", "scale": 1 },
+      { "id": "11", "label": "Marbled discs", "scale": 0.9 },
+      { "id": "20", "label": "Yellow and blue layers", "scale": 0.88 },
+      { "id": "15", "label": "Pastel bands", "scale": 0.88 },
+      { "id": "29", "label": "Checkerboard pairs", "scale": 0.9 },
+      { "id": "26", "label": "Small sculpted forms", "scale": 0.68 }
+    ],
+    "title": "Polymer Clay Accessories",
+    "subtitle": "Small wearable objects",
+    "category": "Object Design",
+    "interests": ["accessories"],
+    "year": "2026",
+    "period": "December 2026",
+    "materials": "Polymer clay, metal findings",
+    "description": "Inspired by countless beautiful moments in nature, I create small accessories in polymer clay.",
+    "body": "I love the unpredictable ways colours blend, making every piece one of a kind.",
+    "image": "assets/images/polymer-clay-05.jpg",
+    "imageWidth": 1200,
+    "imageHeight": 1600,
+    "alt": "A pair of textured teal polymer-clay disc earrings on a small paper card.",
+    "images": [
+      { "src": "assets/images/polymer-clay-02.jpg", "width": 1200, "height": 1600, "alt": "Two mixed-colour polymer-clay studs on a paper display card.", "caption": "Mixed-form studs" },
+      { "src": "assets/images/polymer-clay-06.jpg", "width": 1200, "height": 1600, "alt": "Long rectangular earrings with teal, pink and pale green marbling.", "caption": "Marbled bars" },
+      { "src": "assets/images/polymer-clay-11.jpg", "width": 1600, "height": 1200, "layout": "pair", "alt": "Circular polymer-clay earrings with green and brown marbled patterns.", "caption": "Marbled discs" },
+      { "src": "assets/images/polymer-clay-20.jpg", "width": 1600, "height": 1200, "layout": "pair", "alt": "Rounded-square earrings patterned in yellow, white and pale blue.", "caption": "Yellow and blue layers" },
+      { "src": "assets/images/polymer-clay-15.jpg", "width": 1600, "height": 1200, "layout": "pair", "alt": "Rectangular earrings with pink, blue and white bands.", "caption": "Pastel bands" },
+      { "src": "assets/images/polymer-clay-29.jpg", "width": 1600, "height": 1200, "layout": "pair", "alt": "Rounded-square earrings with a brown and orange checkerboard pattern.", "caption": "Checkerboard pairs" },
+      { "src": "assets/images/polymer-clay-26.jpg", "width": 1600, "height": 1200, "alt": "Two small sculpted polymer-clay studs in green and brown.", "caption": "Small sculpted forms" }
+    ],
+    "homeGallery": false,
     "featured": false
   }
 ];

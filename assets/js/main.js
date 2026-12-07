@@ -147,6 +147,12 @@
     const archive = document.querySelector('.archive-section');
     const toolbar = document.querySelector('.archive-toolbar');
     const timeline = document.querySelector('.archive-timeline');
+    const archiveLayout = document.querySelector('.archive-layout');
+    const searchInput = document.getElementById('archive-query');
+    const searchClear = document.getElementById('archive-search-clear');
+    const searchTools = window.PORTFOLIO_SEARCH;
+    const searchIndex = searchInput && searchTools ? new Map(visible.map((project) => [project.id, searchTools.indexProject(project)])) : null;
+    if (searchInput) searchInput.value = new URLSearchParams(location.search).get('q') || '';
     const yearUrl = (year) => {
       const params = new URLSearchParams(location.search);
       params.set('year', year);
@@ -173,6 +179,15 @@
     function updateArchiveYear() {
       archiveFrame = false;
       if (!archiveCards.length) return;
+      if (toolbar && archiveLayout) {
+        const toolbarBottom = toolbar.getBoundingClientRect().bottom;
+        const layoutTop = archiveLayout.getBoundingClientRect().top;
+        const compact = matchMedia('(max-width: 760px)').matches;
+        const gridClip = compact && timeline ? Math.max(0, timeline.getBoundingClientRect().bottom - grid.getBoundingClientRect().top) : 0;
+        // Keep artwork below the transparent sticky controls without a filled bar.
+        archiveLayout.style.clipPath = `inset(${Math.ceil(Math.max(0, toolbarBottom - layoutTop))}px 0 0)`;
+        grid.style.clipPath = compact ? `inset(${Math.ceil(gridClip)}px 0 0)` : '';
+      }
       const offset = archiveOffset();
       const marker = offset + 4;
       if (archiveJump) {
@@ -199,7 +214,7 @@
     }
     function layoutArchiveCovers() {
       const works = grid.querySelector('.archive-works');
-      if (!works) return;
+      if (!works || !archiveCards.length) return;
       const styles = getComputedStyle(works);
       const gap = parseFloat(styles.getPropertyValue('--archive-card-gap'));
       const rowHeight = parseFloat(styles.getPropertyValue('--archive-row-height'));
@@ -231,13 +246,15 @@
         const label = yearLabel(year);
         return `<a href="${escape(yearUrl(label))}" data-year="${label}" aria-controls="archive-year-${label.toLowerCase()}"><span>${label}</span><small>${entries.length}</small></a>`;
       }).join('');
-      return `<div class="archive-works">${items.map(projectCard).join('')}</div>`;
+      return `<div class="archive-works">${items.length ? items.map(projectCard).join('') : '<p class="archive-empty">No matching projects.</p>'}</div>`;
     };
     const buttons = [...document.querySelectorAll('[data-filter]')];
-    const categories = { media: 'Media Art', robotic: 'Robotic Fabrication', spatial: 'Spatial Design', drawing: 'Painting & Drawing' };
+    const categories = { media: 'Media Art', robotic: 'Robotic Fabrication', spatial: 'Spatial Design', drawing: 'Painting & Drawing', sound: 'Sound', objects: 'Object Design' };
     const filter = () => {
       const category = categories[location.hash.slice(1)] || 'All';
-      const selected = visible.filter((project) => category === 'All' || project.category === category);
+      const matchesCategory = (project) => category === 'All' || (category === 'Sound' ? project.interests?.includes('sound') : project.category === category);
+      const terms = searchTools?.queryTerms(searchInput?.value || '') || [];
+      const selected = visible.filter((project) => matchesCategory(project) && (!searchIndex || searchTools.matches(searchIndex.get(project.id), terms)));
       if (featured) {
         grid.querySelectorAll('.project-card').forEach((card) => {
           card.hidden = category !== 'All' && card.dataset.category !== category;
@@ -246,6 +263,11 @@
         coverObserver?.disconnect();
         archiveJump = null;
         grid.innerHTML = renderArchive(selected);
+        if (timeline) timeline.hidden = !selected.length;
+        if (!selected.length) {
+          if (archiveLayout) archiveLayout.style.clipPath = '';
+          grid.style.clipPath = '';
+        }
         archiveCards = [...grid.querySelectorAll('.project-card')];
         archiveYearStarts = archiveCards.filter((card, index) => index === 0 || card.dataset.year !== archiveCards[index - 1].dataset.year);
         archiveYearStarts.forEach((card) => { card.id = `archive-year-${card.dataset.year.toLowerCase()}`; });
@@ -259,7 +281,35 @@
       buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
       const countNode = document.getElementById('work-count');
       if (countNode) countNode.textContent = `${String(selected.length).padStart(2, '0')} projects`;
+      if (searchClear) searchClear.hidden = !searchInput.value;
     };
+    const updateSearch = () => {
+      const stuck = toolbar && toolbar.getBoundingClientRect().top <= 0;
+      const params = new URLSearchParams(location.search);
+      const query = searchInput.value.trim();
+      if (query) params.set('q', query);
+      else params.delete('q');
+      params.delete('year');
+      history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : '') + location.hash);
+      filter();
+      if (stuck) archive.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    searchInput?.addEventListener('input', (event) => { if (!event.isComposing) updateSearch(); });
+    searchInput?.addEventListener('compositionend', updateSearch);
+    searchInput?.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      if (event.key === 'Escape' && searchInput.value) {
+        event.preventDefault();
+        searchInput.value = '';
+        updateSearch();
+      }
+      if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); updateSearch(); }
+    });
+    searchClear?.addEventListener('click', () => {
+      searchInput.value = '';
+      updateSearch();
+      searchInput.focus({ preventScroll: true });
+    });
     buttons.forEach((button) => button.addEventListener('click', () => {
       const key = Object.keys(categories).find((name) => categories[name] === button.dataset.filter);
       const params = new URLSearchParams(location.search);
@@ -269,6 +319,10 @@
       if (!featured) archive.scrollIntoView({ block: 'start', behavior: behavior() });
     }));
     window.addEventListener('hashchange', filter);
+    if (searchInput) window.addEventListener('popstate', () => {
+      searchInput.value = new URLSearchParams(location.search).get('q') || '';
+      filter();
+    });
     if (!featured) {
       yearNav?.addEventListener('click', (event) => {
         const link = event.target.closest('a[data-year]');
@@ -321,6 +375,7 @@
       const documentation = allPhotos.filter((photo) => !groupIds.has(photo.group));
       const coverSize = projectImageSize(project);
       const portraitCover = coverSize.width < coverSize.height;
+      const accessoryScatter = project.presentation === 'accessory-scatter' && Array.isArray(project.accessories) && project.accessories.length > 0;
       const rows = [];
       const rowCapacity = project.documentationColumns === 3 ? 3 : 2;
       let pendingPhotos = [];
@@ -384,18 +439,21 @@
       const audioSrc = /^assets\/audio\/[\w-]+\.mp3$/.test(project.audio?.src || '') ? project.audio.src : '';
       const audio = audioSrc ? `<section class="project-audio" aria-label="${escape(project.title)} audio"><img class="audio-waveform" src="${escape(project.image)}" alt="${escape(project.alt)}" width="${coverSize.width}" height="${coverSize.height}"><div class="audio-listening-note">${icon('headphones')}<p>${escape(project.audio.listeningNote || 'Please listen with headphones.')}</p>${project.audio.duration ? `<span class="mono">${escape(project.audio.duration)}</span>` : ''}</div><audio hidden preload="metadata" controlslist="nodownload" aria-label="Listen to ${escape(project.title)}"><source src="${escape(audioSrc)}" type="audio/mpeg"></audio><div class="audio-player" role="group" aria-label="Audio player"><button class="audio-play" type="button" aria-label="Play audio" title="Play audio">${icon('play')}</button><input class="audio-seek" type="range" min="0" max="0" value="0" step="0.1" aria-label="Audio position" disabled><output class="audio-time">0:00 / --:--</output><button class="audio-mute" type="button" aria-label="Mute audio" title="Mute audio">${icon('volume-2')}</button><input class="audio-volume" type="range" min="0" max="100" value="100" step="1" aria-label="Volume"></div><p class="audio-status" role="status"></p></section>` : '';
       const video = /^\d+$/.test(videoId) ? `<section class="project-video" aria-label="${escape(project.title)} film"><div class="project-video-frame" style="--video-ratio: ${videoRatio}"><iframe src="https://player.vimeo.com/video/${videoId}?dnt=1" title="${escape(project.title)} film" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>` : localVideo ? `<section class="project-video" aria-label="${escape(project.title)} film" style="--video-ratio: ${videoRatio}"><div class="project-video-frame"><video controls playsinline preload="none" poster="${escape(project.image)}" width="${coverSize.width}" height="${coverSize.height}" aria-label="${escape(project.title)} screen recording"><source src="${escape(localVideo)}" type="video/mp4"><a href="${escape(localVideo)}" download>Download film</a></video></div>${project.video.caption ? `<p class="project-video-caption">${escape(project.video.caption)}</p>` : ''}</section>` : '';
+      const cover = accessoryScatter ? '' : `<figure class="project-cover">
+        ${audio || interactive || (localVideo ? video : `<button class="project-feature" type="button" aria-label="Enlarge ${escape(project.title)} image"><img src="${escape(project.image)}" alt="${escape(project.alt)}" width="${coverSize.width}" height="${coverSize.height}"${coverImageStyle(project)}></button>`)}
+        ${!audioSrc && !interactiveId && !localVideo && project.imageCredit ? `<figcaption>${escape(project.imageCredit)}</figcaption>` : ''}
+      </figure>`;
+      target.classList.toggle('accessory-project', accessoryScatter);
       target.innerHTML = `
         <div class="project-heading">
           <a class="text-link" href="work.html">${icon('arrow-left')} Work archive</a>
           <h1>${project.headingEn && project.headingZh ? `${escape(project.headingEn)}<span class="project-title-zh" lang="zh-Hans">${escape(project.headingZh)}</span>` : escape(project.title)}</h1>
           ${project.subtitle ? `<p class="project-subtitle">${escape(project.subtitle)}</p>` : ''}
         </div>
+        ${accessoryScatter ? '<section class="accessory-field" data-accessory-field aria-label="Accessory collection"></section>' : ''}
         <div class="section paper project-content">
-          <div class="project-overview${portraitCover ? ' is-portrait' : ''}">
-            <figure class="project-cover">
-              ${audio || interactive || (localVideo ? video : `<button class="project-feature" type="button" aria-label="Enlarge ${escape(project.title)} image"><img src="${escape(project.image)}" alt="${escape(project.alt)}" width="${coverSize.width}" height="${coverSize.height}"${coverImageStyle(project)}></button>`)}
-              ${!audioSrc && !interactiveId && !localVideo && project.imageCredit ? `<figcaption>${escape(project.imageCredit)}</figcaption>` : ''}
-            </figure>
+          <div class="project-overview${portraitCover && !accessoryScatter ? ' is-portrait' : ''}">
+            ${cover}
             <div class="project-details">
               <div class="project-summary">
                 <p class="project-description">${escape(project.description)}</p>
@@ -412,7 +470,7 @@
               </dl>
             </div>
           </div>
-          ${story}${localVideo || interactiveId ? '' : video}${Array.isArray(project.proximityScenes) && project.proximityScenes.length ? '<div data-proximity-scenes></div>' : ''}${photos}${groupedPhotos}
+          ${story}${localVideo || interactiveId ? '' : video}${Array.isArray(project.proximityScenes) && project.proximityScenes.length ? '<div data-proximity-scenes></div>' : ''}${accessoryScatter ? '' : photos}${groupedPhotos}
           <nav class="project-navigation" aria-label="Project navigation"><a class="text-link" href="work.html">${icon('arrow-left')} All works</a><a class="text-link" href="${projectUrl(next)}">${escape(next.title)} ${icon('arrow-right')}</a></nav>
         </div>`;
       const player = target.querySelector('.audio-player');
